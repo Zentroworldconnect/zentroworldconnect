@@ -8,7 +8,7 @@
 window.ZENTRO_CATALOG = [
     {
         slug: 'fresh-flowers-garlands',
-        name: 'Fresh Flowers & Garlands',
+        name: 'Fresh Flowers',
         subcategories: [
             {
                 slug: 'fresh-cut-flowers',
@@ -23,22 +23,7 @@ window.ZENTRO_CATALOG = [
                     'Statice', 'Nerine', 'Calla Lily', 'Dahlia', 'Heliconia'
                 ]
             },
-            {
-                slug: 'flower-garlands',
-                name: 'Flower Garlands',
-                products: [
-                    'Madurai Jasmine Garland', 'Jasmine & Rose Mixed Garland', 'Premium Rose Garland',
-                    'Traditional Poo Malai', 'Wedding Flower Garland', 'Custom-Made Flower Garland',
-                    'Marigold Garland – Yellow', 'Marigold Garland – Orange',
-                    'Chrysanthemum Garland – White', 'Chrysanthemum Garland – Yellow',
-                    'Tuberose Garland (Sampangi)', 'Lotus Garland', 'Crossandra Garland (Kanakambaram)',
-                    'Mixed Colour Flower Garland', 'Jasmine Bud Garland', 'Double Jasmine Garland',
-                    'Rose Petal Garland', 'Red Rose Garland', 'White Rose Garland', 'Pink Rose Garland',
-                    'Orchid Garland', 'Lily Garland', 'Hibiscus Garland', 'Arali Garland',
-                    'Avarampoo Garland', 'Tulsi Garland', 'Mango Leaf Garland',
-                    'Temple Deity Garland', 'Bridal Premium Garland'
-                ]
-            }
+            
         ]
     },
     {
