@@ -34,7 +34,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     /* Old products saved with the earlier flower-only categories keep working */
     const LEGACY_CATEGORIES = {
         flowers:   { category: 'fresh-flowers-garlands', subcategory: 'fresh-cut-flowers' },
-        garlands:  { category: 'fresh-flowers-garlands', subcategory: 'flower-garlands' },
+        
         bouquets:  { category: 'fresh-flowers-garlands', subcategory: '' }
     };
 
