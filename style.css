@@ -1923,7 +1923,7 @@ img {
 /* ==========================================
    HOME PAGE (red / white / black)
    ========================================== */
-.hz-hero { position: relative; min-height: 640px; display: flex; align-items: center; color: #fff; overflow: hidden; background: #111; }
+.hz-hero { position: relative; min-height: 540px; display: flex; align-items: center; color: #fff; overflow: hidden; background: #111; }
 .hz-slides, .hz-slide { position: absolute; inset: 0; }
 .hz-slide { background-size: cover; background-position: center; opacity: 0; transition: opacity .6s ease; }
 .hz-slide.active { opacity: 1; }
