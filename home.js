@@ -87,6 +87,91 @@
         renderCategories();
     };
 
+    /* ---------- Category popup ---------- */
+    var CAT_INTRO = {
+        'fresh-flowers-garlands': 'We export fresh cut flowers and hand-woven garlands from Tamil Nadu, including Hosur roses, Madurai jasmine, chrysanthemum and marigold. Flowers are selected for freshness, packed for air freight and shipped with the documentation your destination requires.',
+        'rice': 'We export basmati and non-basmati rice from India, including 1121, 1509 and 1718 basmati, Sona Masoori, Ponni, IR 64, Swarna and Seeraga Samba. Tell us your packaging and quantity and we will send a CIF quote to your destination port.',
+        'edible-oils': 'We arrange edible oils for export from India, including groundnut, sunflower, sesame, soybean, mustard, coconut, palm and specialty oils. Share your packaging requirement and destination port, and we will respond with a CIF quote.',
+        'spices-seasonings': 'We export whole spices from India, including turmeric fingers, Guntur, Byadgi and Teja red chilli, black pepper and white pepper. We supply whole spices only, with no powders, blended masalas or dehydrated products.',
+        'millets': 'We export major millets from India, including finger millet (ragi), pearl millet (bajra), foxtail, little, kodo and barnyard millet. Send us your quantity and packaging details and we will quote to your destination port.',
+        'other-grains-cereals': 'We export major grains and cereals from India, including wheat, yellow corn, white maize, barley, oats and rye. Share your quantity, packaging and destination port, and our export team will prepare a CIF quote.',
+        'edible-seeds-oilseeds': 'We export edible seeds and oilseeds from India, including white, black and hulled sesame seeds, groundnuts, flaxseeds, mustard seeds and niger seeds. Tell us the quantity and your destination port to receive a quote.'
+    };
+
+    function injectModalCss() {
+        if (document.getElementById('hzCatModalCss')) return;
+        var st = document.createElement('style');
+        st.id = 'hzCatModalCss';
+        st.textContent = [
+            '.hzm-overlay{position:fixed;inset:0;z-index:1900;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.65);backdrop-filter:blur(5px)}',
+            '.hzm-overlay.open{display:flex;animation:hzmFade .25s ease}',
+            '@keyframes hzmFade{from{opacity:0}to{opacity:1}}',
+            '.hzm-box{position:relative;background:#fff;width:100%;max-width:720px;max-height:90vh;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.45);animation:hzmUp .3s ease}',
+            '@keyframes hzmUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}',
+            '.hzm-close{position:absolute;top:12px;right:12px;z-index:3;width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:1.5rem;line-height:1;cursor:pointer}',
+            '.hzm-close:hover{background:#C50000}',
+            '.hzm-media{position:relative;height:190px;flex-shrink:0;background:linear-gradient(135deg,#0b0b0b,#2a0000 55%,#b80000 130%);color:#fff;display:flex;align-items:flex-end}',
+            '.hzm-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}',
+            '.hzm-media::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.75),rgba(0,0,0,.05) 70%)}',
+            '.hzm-title{position:relative;z-index:2;padding:18px 24px;font-size:1.7rem;font-family:var(--font-serif,serif);margin:0;color:#fff}',
+            '.hzm-body{padding:22px 24px;overflow-y:auto;flex:1}',
+            '.hzm-intro{color:#444;line-height:1.7;margin:0 0 18px}',
+            '.hzm-body h4{margin:0 0 12px;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:#C50000}',
+            '.hzm-subs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:12px}',
+            '.hzm-sub{border:1px solid #e5e5e5;border-left:4px solid #C50000;border-radius:10px;padding:14px 16px;background:#fafafa}',
+            '.hzm-sub.hl{background:#fff4f4;border-color:#C50000;box-shadow:0 0 0 2px rgba(197,0,0,.15)}',
+            '.hzm-sub strong{display:block;margin-bottom:4px}',
+            '.hzm-sub span{display:block;color:#666;font-size:.88rem;line-height:1.5}',
+            '.hzm-sub em{display:inline-block;margin-top:6px;font-style:normal;font-size:.75rem;font-weight:700;color:#C50000;text-transform:uppercase;letter-spacing:.04em}',
+            '.hzm-foot{display:flex;flex-wrap:wrap;gap:12px;padding:16px 24px;border-top:1px solid #eee;background:#fff;flex-shrink:0}',
+            '@media(max-width:600px){.hzm-overlay{padding:10px}.hzm-media{height:140px}.hzm-title{font-size:1.35rem;padding:14px 18px}.hzm-body{padding:18px}.hzm-foot{padding:14px 18px}.hzm-foot .btn{flex:1 1 100%;text-align:center}}'
+        ].join('');
+        document.head.appendChild(st);
+    }
+
+    function closeCatModal() {
+        var m = document.getElementById('hzCatModal');
+        if (m) m.classList.remove('open');
+        document.body.style.overflow = '';
+    }
+
+    function openCatModal(slug, subSlug) {
+        var cat = (window.ZENTRO_CATALOG || []).filter(function (x) { return x.slug === slug; })[0];
+        if (!cat) return;
+        injectModalCss();
+        var v = CAT_VISUALS[slug] || { icon: 'fa-box-open', blurb: '' };
+        var photo = catImages[slug] || v.img;
+        var total = cat.subcategories.reduce(function (n, s) { return n + s.products.length; }, 0);
+        var intro = CAT_INTRO[slug] || (v.blurb + ' Share your requirement and we will send you a quote.');
+        var subs = cat.subcategories.map(function (s) {
+            var detail = s.note || ('Includes ' + s.products.slice(0, 8).join(', ') + (s.products.length > 8 ? ' and more.' : '.'));
+            return '<div class="hzm-sub' + (subSlug === s.slug ? ' hl' : '') + '" data-sub="' + esc(s.slug) + '"><strong>' + esc(s.name) + '</strong><span>' + esc(detail) + '</span><em>' + s.products.length + ' products</em></div>';
+        }).join('');
+        var m = document.getElementById('hzCatModal');
+        if (!m) {
+            m = document.createElement('div');
+            m.id = 'hzCatModal'; m.className = 'hzm-overlay';
+            m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'hzmTitle');
+            document.body.appendChild(m);
+            m.addEventListener('click', function (e) {
+                if (e.target === m || e.target.closest('.hzm-close') || e.target.closest('.open-quote-modal')) closeCatModal();
+            });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeCatModal(); });
+        }
+        m.innerHTML = '<div class="hzm-box">' +
+            '<button type="button" class="hzm-close" aria-label="Close">&times;</button>' +
+            '<div class="hzm-media">' + (photo ? '<img src="' + esc(photo) + '" alt="' + esc(cat.name) + '">' : '') + '<h3 class="hzm-title" id="hzmTitle">' + esc(cat.name) + '</h3></div>' +
+            '<div class="hzm-body"><p class="hzm-intro">' + esc(intro) + '</p>' +
+            '<h4>' + cat.subcategories.length + ' subcategor' + (cat.subcategories.length === 1 ? 'y' : 'ies') + ' &middot; ' + total + ' products</h4>' +
+            '<div class="hzm-subs">' + subs + '</div></div>' +
+            '<div class="hzm-foot"><button type="button" class="btn btn-primary open-quote-modal" data-category="' + esc(slug) + '">Get a Quote</button>' +
+            '<a class="btn btn-outline" href="' + catUrl(slug) + '" target="_blank" rel="noopener">View Full Range &rarr;</a></div></div>';
+        m.classList.add('open');
+        document.body.style.overflow = 'hidden';
+        var hl = m.querySelector('.hzm-sub.hl');
+        if (hl) setTimeout(function () { hl.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 120);
+    }
+
     function renderCategories() {
         var grid = document.getElementById('homeCategoryGrid');
         var cat = window.ZENTRO_CATALOG || [];
@@ -99,14 +184,26 @@
                 ? '<img src="' + esc(photo) + '" alt="' + esc(c.name) + '" loading="lazy">'
                 : '<div class="hz-cat-icon"><i class="fa-solid ' + v.icon + '"></i></div>';
             var subs = c.subcategories.length > 1 ? c.subcategories.map(function (s) {
-                return '<a href="' + catUrl(c.slug) + '?sub=' + esc(s.slug) + '">' + esc(s.name) + '</a>';
+                return '<a href="' + catUrl(c.slug) + '?sub=' + esc(s.slug) + '" data-sub="' + esc(s.slug) + '">' + esc(s.name) + '</a>';
             }).join('') : '';
-            return '<article class="hz-cat-card"><a href="' + catUrl(c.slug) + '" class="hz-cat-media">' + media + '</a>' +
+            return '<article class="hz-cat-card" data-slug="' + esc(c.slug) + '" style="cursor:pointer"><a href="' + catUrl(c.slug) + '" class="hz-cat-media">' + media + '</a>' +
                 '<div class="hz-cat-body"><h3>' + esc(c.name) + '</h3><p>' + esc(v.blurb) + '</p>' +
                 '<span class="hz-cat-count">' + total + ' products</span>' +
                 (subs ? '<div class="hz-cat-subs">' + subs + '</div>' : '') +
                 '<a href="' + catUrl(c.slug) + '" class="hz-cat-link">Explore ' + esc(c.name) + ' &rarr;</a></div></article>';
         }).join('');
+
+        /* clicking a category card opens an information popup */
+        if (!grid.getAttribute('data-bound')) {
+            grid.setAttribute('data-bound', '1');
+            grid.addEventListener('click', function (e) {
+                var card = e.target.closest('.hz-cat-card');
+                if (!card) return;
+                e.preventDefault();
+                var chip = e.target.closest('.hz-cat-subs a');
+                openCatModal(card.getAttribute('data-slug'), chip ? chip.getAttribute('data-sub') : null);
+            });
+        }
     }
 
     var rzT = null, lastSig = null;
