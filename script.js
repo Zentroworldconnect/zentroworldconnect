@@ -34,7 +34,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     /* Old products saved with the earlier flower-only categories keep working */
     const LEGACY_CATEGORIES = {
         flowers:   { category: 'fresh-flowers-garlands', subcategory: 'fresh-cut-flowers' },
-        
+        garlands:  { category: 'fresh-flowers-garlands', subcategory: 'flower-garlands' },
         bouquets:  { category: 'fresh-flowers-garlands', subcategory: '' }
     };
 
@@ -933,7 +933,7 @@ I would like to request an Export Quote:
 
 
     /* =========================================================
-       CONTACT LINK: highlight + smooth scroll on about.html#contact
+       CONTACT LINK: highlight + instant jump on about#contact
        ========================================================= */
 
     const highlightContact = () => {
@@ -954,10 +954,20 @@ I would like to request an Export Quote:
         });
 
         if (onContact) {
-            setTimeout(() => {
-                document.getElementById('contact')
-                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }, 100);
+            /* Jump straight to the Contact section (no scrolling animation).
+               offsetTop is used because it ignores the fade-in transform. */
+            const jumpToContact = () => {
+                const el = document.getElementById('contact');
+                if (!el) return;
+                let y = 0, n = el;
+                while (n) { y += n.offsetTop; n = n.offsetParent; }
+                window.scrollTo({ top: Math.max(0, y - 90), behavior: 'instant' });
+            };
+            jumpToContact();
+            /* once images have loaded, correct any layout shift */
+            if (document.readyState !== 'complete') {
+                window.addEventListener('load', jumpToContact, { once: true });
+            }
         }
     };
 
